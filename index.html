@@ -1,0 +1,1866 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="ALIFBO AI — O‘RQ–1184-son Qonun asosida o‘zbek tilidagi matnlarni amaldagi yozuvdan yangi o‘zbek lotin alifbosiga (Ö, Ğ, Ş, Ç) avtomatik o‘giruvchi tezkor platforma." />
+  <title>gemini</title>
+  <style>
+    :root {
+      --bg-primary: #070D1B;
+      --bg-secondary: #0D1729;
+      --bg-card: #111F35;
+      --bg-card-hover: #152642;
+      --primary-blue: #159BFF;
+      --secondary-blue: #087DE0;
+      --blue-glow: rgba(21, 155, 255, 0.25);
+      --text-main: #F4F7FF;
+      --text-muted: #9AA9BF;
+      --success: #22C58B;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --border-subtle: rgba(244, 247, 255, 0.08);
+      --border-accent: rgba(21, 155, 255, 0.35);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --shadow-card: 0 20px 50px -15px rgba(0, 0, 0, 0.55);
+      --transition-fast: 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      --transition-smooth: 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-primary);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(21, 155, 255, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 85% 25%, rgba(8, 125, 224, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(21, 155, 255, 0.07) 0%, transparent 50%);
+      overflow-x: hidden;
+    }
+
+    /* Container */
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(7, 13, 27, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+      transition: background var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .header.scrolled {
+      background: rgba(7, 13, 27, 0.94);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .header-inner {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .logo-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(21, 155, 255, 0.35);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .logo-mark::after {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      pointer-events: none;
+    }
+
+    .logo-text span {
+      color: var(--primary-blue);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-link {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      font-weight: 500;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color var(--transition-fast), background var(--transition-fast);
+    }
+
+    .nav-link:hover {
+      color: var(--text-main);
+      background: rgba(244, 247, 255, 0.05);
+    }
+
+    .nav-link.active {
+      color: var(--primary-blue);
+      background: rgba(21, 155, 255, 0.1);
+      font-weight: 600;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      border: none;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast);
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+      color: #FFFFFF;
+      box-shadow: 0 8px 24px rgba(21, 155, 255, 0.3);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 12px 30px rgba(21, 155, 255, 0.48);
+      transform: translateY(-1px);
+    }
+
+    .btn-header {
+      padding: 9px 18px;
+      font-size: 0.92rem;
+    }
+
+    /* Views & Page Transitions */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .view-section {
+      display: none;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity var(--transition-smooth), transform var(--transition-smooth);
+    }
+
+    .view-section.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 76px 0 64px;
+      text-align: center;
+      position: relative;
+    }
+
+    .law-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(17, 31, 53, 0.85);
+      border: 1px solid var(--border-accent);
+      color: var(--primary-blue);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 26px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .law-badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 10px var(--success);
+    }
+
+    .hero-title {
+      font-size: clamp(2.25rem, 5vw, 3.75rem);
+      font-weight: 800;
+      line-height: 1.14;
+      letter-spacing: -0.03em;
+      max-width: 820px;
+      margin: 0 auto 18px;
+      background: linear-gradient(180deg, #FFFFFF 20%, #B8D4F8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1.15rem, 2.4vw, 1.55rem);
+      font-weight: 600;
+      color: var(--primary-blue);
+      margin-bottom: 16px;
+    }
+
+    .hero-desc {
+      font-size: 1.08rem;
+      color: var(--text-muted);
+      max-width: 620px;
+      margin: 0 auto 36px;
+    }
+
+    .hero-cta-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 42px;
+    }
+
+    .btn-hero {
+      padding: 16px 36px;
+      font-size: 1.05rem;
+      letter-spacing: 0.03em;
+      border-radius: 14px;
+    }
+
+    .hero-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px 28px;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-pill svg {
+      color: var(--success);
+      flex-shrink: 0;
+    }
+
+    /* Official Alphabet Showcase Strip */
+    .alphabet-strip {
+      margin: 12px auto 64px;
+      background: rgba(17, 31, 53, 0.65);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .strip-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .strip-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .strip-note {
+      font-size: 0.85rem;
+      color: var(--primary-blue);
+      font-weight: 500;
+    }
+
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .char-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: border-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .char-card:hover {
+      border-color: var(--border-accent);
+      transform: translateY(-2px);
+    }
+
+    .char-old {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .char-arrow {
+      color: var(--primary-blue);
+      font-size: 1.1rem;
+    }
+
+    .char-new {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text-main);
+      background: rgba(21, 155, 255, 0.14);
+      padding: 4px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(21, 155, 255, 0.3);
+    }
+
+    /* Features Section */
+    .features {
+      padding: 20px 0 88px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .feature-card {
+      background: linear-gradient(180deg, rgba(17, 31, 53, 0.9) 0%, rgba(13, 23, 41, 0.95) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 30px 26px;
+      box-shadow: var(--shadow-card);
+      transition: transform var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-accent);
+      background: var(--bg-card-hover);
+    }
+
+    .feature-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      background: rgba(21, 155, 255, 0.12);
+      border: 1px solid rgba(21, 155, 255, 0.25);
+      color: var(--primary-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .feature-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--text-main);
+    }
+
+    .feature-desc {
+      font-size: 0.96rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* Converter Page */
+    .converter-page {
+      padding: 38px 0 76px;
+    }
+
+    .converter-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .converter-heading {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .converter-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .auto-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .auto-toggle input {
+      accent-color: var(--primary-blue);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .btn-ghost {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      padding: 8px 14px;
+      font-size: 0.86rem;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--border-accent);
+      background: var(--bg-card-hover);
+    }
+
+    .converter-stack {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .editor-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .editor-card:focus-within {
+      border-color: var(--border-accent);
+      box-shadow: 0 20px 50px -15px rgba(21, 155, 255, 0.22);
+    }
+
+    .editor-card.output-card {
+      background: var(--bg-secondary);
+      border-color: rgba(21, 155, 255, 0.22);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 15px 22px;
+      background: rgba(7, 13, 27, 0.45);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .card-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-main);
+    }
+
+    .card-label-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    .output-card .card-label-dot {
+      background: var(--primary-blue);
+      box-shadow: 0 0 10px var(--primary-blue);
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-tool {
+      background: rgba(244, 247, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+
+    .btn-tool:hover {
+      color: var(--text-main);
+      background: rgba(244, 247, 255, 0.1);
+      border-color: rgba(244, 247, 255, 0.2);
+    }
+
+    .btn-tool.btn-copy-active {
+      background: rgba(34, 197, 139, 0.15);
+      border-color: rgba(34, 197, 139, 0.4);
+      color: var(--success);
+    }
+
+    .textarea-wrap {
+      position: relative;
+    }
+
+    .editor-textarea {
+      width: 100%;
+      min-height: 205px;
+      padding: 20px 22px;
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: vertical;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 1.12rem;
+      line-height: 1.65;
+    }
+
+    .editor-textarea::placeholder {
+      color: rgba(154, 169, 191, 0.55);
+    }
+
+    .editor-textarea[readonly] {
+      cursor: default;
+      color: #FFFFFF;
+    }
+
+    .empty-overlay {
+      position: absolute;
+      inset: 0;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      pointer-events: none;
+      color: rgba(154, 169, 191, 0.65);
+      gap: 6px;
+    }
+
+    .empty-overlay.hidden {
+      display: none;
+    }
+
+    .empty-overlay-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .empty-overlay-sub {
+      font-size: 0.88rem;
+    }
+
+    .card-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 22px;
+      background: rgba(7, 13, 27, 0.3);
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .char-counter strong {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .conversion-stats {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--primary-blue);
+      font-weight: 500;
+    }
+
+    /* Center Action Button */
+    .convert-action-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 4px 0;
+    }
+
+    .btn-convert-main {
+      padding: 15px 44px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      border-radius: 14px;
+      min-width: 230px;
+    }
+
+    .spinner {
+      width: 17px;
+      height: 17px;
+      border: 2.5px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #FFFFFF;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    .btn-convert-main.loading .spinner {
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Ambiguous / Verification Notice Box */
+    .verify-banner {
+      display: none;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      color: #FDE68A;
+      font-size: 0.9rem;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .verify-banner.visible {
+      display: flex;
+    }
+
+    .verify-banner svg {
+      color: var(--warning);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .verify-words {
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    /* Diagnostics Panel (Hidden unless triggered) */
+    .test-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 8, 18, 0.8);
+      backdrop-filter: blur(8px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .test-modal-backdrop.open {
+      display: flex;
+    }
+
+    .test-modal {
+      width: 100%;
+      max-width: 720px;
+      max-height: 85vh;
+      background: var(--bg-card);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .test-modal-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .test-modal-body {
+      padding: 18px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.88rem;
+    }
+
+    .test-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .test-pass {
+      color: var(--success);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .test-fail {
+      color: var(--danger);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(7, 13, 27, 0.9);
+      padding: 40px 0 32px;
+      margin-top: auto;
+    }
+
+    .footer-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 28px;
+      margin-bottom: 28px;
+    }
+
+    .footer-brand {
+      max-width: 360px;
+    }
+
+    .footer-desc {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .footer-link {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: color var(--transition-fast);
+    }
+
+    .footer-link:hover {
+      color: var(--primary-blue);
+    }
+
+    .footer-bottom {
+      padding-top: 20px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    /* Toast Notification */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 18px;
+      border-radius: 12px;
+      background: #13243E;
+      border: 1px solid var(--border-accent);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      font-weight: 500;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+      transform: translateY(16px);
+      opacity: 0;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast.success {
+      border-color: rgba(34, 197, 139, 0.45);
+    }
+
+    .toast.error {
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .toast-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--primary-blue);
+      flex-shrink: 0;
+    }
+
+    .toast.success .toast-dot {
+      background: var(--success);
+    }
+
+    .toast.error .toast-dot {
+      background: var(--danger);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 900px) {
+      .char-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .header-inner {
+        height: 64px;
+      }
+
+      .logo {
+        font-size: 1.08rem;
+        gap: 9px;
+      }
+
+      .logo-mark {
+        width: 32px;
+        height: 32px;
+      }
+
+      .nav {
+        gap: 4px;
+      }
+
+      .nav-link {
+        padding: 7px 10px;
+        font-size: 0.86rem;
+      }
+
+      .btn-header {
+        padding: 8px 13px;
+        font-size: 0.84rem;
+      }
+
+      .hero {
+        padding: 48px 0 42px;
+      }
+
+      .btn-hero {
+        width: 100%;
+        max-width: 340px;
+      }
+
+      .char-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .card-header {
+        padding: 13px 16px;
+      }
+
+      .editor-textarea {
+        min-height: 175px;
+        padding: 16px;
+        font-size: 1.02rem;
+      }
+
+      .btn-convert-main {
+        width: 100%;
+      }
+
+      .toast-container {
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+      }
+
+      .toast {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header" id="mainHeader">
+    <div class="container header-inner">
+      <a class="logo" id="logoHomeBtn" role="button" tabindex="0" aria-label="ALIFBO AI Bosh sahifa">
+        <div class="logo-mark" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19L10.5 5L17 19" />
+            <path d="M6.5 14H14.5" />
+            <circle cx="19" cy="6" r="2" fill="#FFFFFF" stroke="none" />
+          </svg>
+        </div>
+        <div class="logo-text">ALIFBO <span>AI</span></div>
+      </a>
+
+      <nav class="nav" aria-label="Asosiy navigatsiya">
+        <button type="button" class="nav-link active" id="navHomeBtn">Bosh sahifa</button>
+        <button type="button" class="nav-link" id="navConverterBtn">O‘girish</button>
+        <button type="button" class="btn btn-primary btn-header" id="navStartBtn">Boshlash</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- HOME VIEW -->
+    <section id="homeView" class="view-section active" aria-label="Bosh sahifa">
+      <div class="container">
+        <div class="hero">
+          <div class="law-badge">
+            <span class="law-badge-dot"></span>
+            <span>O‘RQ–1184-son Qonun asosida (28 harf + tutuq belgisi)</span>
+          </div>
+
+          <h1 class="hero-title">O‘zbek yozuvining yangi davri</h1>
+          <p class="hero-subtitle">Matnlaringizni yangi alifboga bir zumda o‘giring.</p>
+          <p class="hero-desc">
+            Eski yozuvdagi matnlaringizni yangi o‘zbek alifbosiga tez, sodda va qulay tarzda o‘giring.
+          </p>
+
+          <div class="hero-cta-wrap">
+            <button type="button" class="btn btn-primary btn-hero" id="heroConvertBtn">
+              O‘GIRISH →
+            </button>
+          </div>
+
+          <div class="hero-pills">
+            <span class="hero-pill">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Tezkor o‘girish
+            </span>
+            <span class="hero-pill">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Qulay foydalanish
+            </span>
+            <span class="hero-pill">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Bepul foydalanish
+            </span>
+          </div>
+        </div>
+
+        <!-- Official O'RQ-1184 Character Mapping Reference -->
+        <div class="alphabet-strip" aria-label="O‘zgargan harflar jadvali">
+          <div class="strip-header">
+            <span class="strip-title">O‘RQ–1184-son Qonun bo‘yicha yangilangan 4 ta harf</span>
+            <span class="strip-note">“ng” birikmasi va tutuq belgisi (ʼ) o‘zgarishsiz qoladi</span>
+          </div>
+          <div class="char-grid">
+            <div class="char-card">
+              <span class="char-old">O‘ o‘</span>
+              <span class="char-arrow">→</span>
+              <span class="char-new">Ö ö</span>
+            </div>
+            <div class="char-card">
+              <span class="char-old">G‘ g‘</span>
+              <span class="char-arrow">→</span>
+              <span class="char-new">Ğ ğ</span>
+            </div>
+            <div class="char-card">
+              <span class="char-old">Sh sh</span>
+              <span class="char-arrow">→</span>
+              <span class="char-new">Ş ş</span>
+            </div>
+            <div class="char-card">
+              <span class="char-old">Ch ch</span>
+              <span class="char-arrow">→</span>
+              <span class="char-new">Ç ç</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="features" id="featuresSection">
+          <div class="features-grid">
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+              </div>
+              <h2 class="feature-title">Tezkor o‘girish</h2>
+              <p class="feature-desc">
+                Matn kiritilishi bilan soniyaning ulushida yangi o‘zbek lotin alifbosiga (Ö, Ğ, Ş, Ç) aniq qoidalar asosida o‘giriladi.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+              </div>
+              <h2 class="feature-title">Bir bosishda nusxalash</h2>
+              <p class="feature-desc">
+                Tayyor natijani bitta tugma orqali xotiraga ko‘chirib oling va hujjatlar, xabarlar yoki tizimlarda darhol foydalaning.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+              </div>
+              <h2 class="feature-title">Maxfiylik va xavfsizlik</h2>
+              <p class="feature-desc">
+                Barcha matnlar faqat sizning brauzeringiz ichida qayta ishlanadi. Hech qanday ma'lumot tashqi serverlarga yuborilmaydi.
+              </p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONVERTER VIEW -->
+    <section id="converterView" class="view-section" aria-label="Matn o‘girish sahifasi">
+      <div class="container converter-page">
+        <div class="converter-topbar">
+          <h1 class="converter-heading">Alifbo konvertori</h1>
+
+          <div class="converter-controls">
+            <label class="auto-toggle" title="Matn kiritilganda avtomatik o‘girish">
+              <input type="checkbox" id="autoConvertToggle" checked />
+              <span>Avtomatik o‘girish</span>
+            </label>
+            <button type="button" class="btn btn-ghost" id="sampleTextBtn">Namuna matn</button>
+            <button type="button" class="btn btn-ghost" id="runTestsBtn" title="Algoritm testlarini ishga tushirish">Testlar</button>
+          </div>
+        </div>
+
+        <div class="converter-stack">
+          <!-- FIRST FIELD: ESKI LOTIN ALIFBOSI -->
+          <div class="editor-card">
+            <div class="card-header">
+              <div class="card-label">
+                <span class="card-label-dot"></span>
+                <span>ESKI LOTIN ALIFBOSI</span>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn btn-tool" id="pasteBtn" title="Xotiradan matn joylashtirish">
+                  Joylashtirish
+                </button>
+                <button type="button" class="btn btn-tool" id="clearBtn" title="Matnni tozalash">
+                  Tozalash
+                </button>
+              </div>
+            </div>
+
+            <div class="textarea-wrap">
+              <textarea
+                id="sourceInput"
+                class="editor-textarea"
+                placeholder="Eski alifboda matningizni shu yerga kiriting..."
+                spellcheck="false"
+                aria-label="Eski lotin alifbosidagi matn"
+              ></textarea>
+            </div>
+
+            <div class="card-footer">
+              <span class="char-counter">Belgilar soni: <strong id="sourceCharCount">0</strong></span>
+              <span>O‘‘, G‘, Sh, Ch birikmalari qo‘llab-quvvatlanadi</span>
+            </div>
+          </div>
+
+          <!-- CENTER CONVERT BUTTON -->
+          <div class="convert-action-row">
+            <button type="button" class="btn btn-primary btn-convert-main" id="convertBtn">
+              <span class="spinner" id="convertSpinner"></span>
+              <span id="convertBtnLabel">O‘GIRISH ↓</span>
+            </button>
+          </div>
+
+          <!-- AMBIGUOUS WORDS VERIFICATION NOTICE -->
+          <div class="verify-banner" id="verifyBanner" role="status" aria-live="polite">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <div>
+              <strong>Tekshirish tavsiya etiladi:</strong> Matnda kontekstga bog‘liq yoki birikmasi ajralishi mumkin bo‘lgan so‘zlar aniqlandi (<span class="verify-words" id="verifyWordsList"></span>). Imlo qoidalariga muvofiq ko‘zdan kechiring.
+            </div>
+          </div>
+
+          <!-- SECOND FIELD: YANGI O'ZBEK ALIFBOSI -->
+          <div class="editor-card output-card">
+            <div class="card-header">
+              <div class="card-label">
+                <span class="card-label-dot"></span>
+                <span>YANGI O‘ZBEK ALIFBOSI</span>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn btn-tool" id="copyBtn" title="Natijani nusxalash">
+                  Nusxalash
+                </button>
+              </div>
+            </div>
+
+            <div class="textarea-wrap">
+              <textarea
+                id="targetOutput"
+                class="editor-textarea"
+                readonly
+                aria-label="Yangi o‘zbek alifbosidagi natija"
+              ></textarea>
+              <div class="empty-overlay" id="emptyOutputPlaceholder">
+                <span class="empty-overlay-title">O‘girilgan matn shu yerda ko‘rinadi</span>
+                <span class="empty-overlay-sub">Yuqoridagi maydonga matn kiriting yoki “O‘GIRISH ↓” tugmasini bosing</span>
+              </div>
+            </div>
+
+            <div class="card-footer">
+              <span class="char-counter">Belgilar soni: <strong id="targetCharCount">0</strong></span>
+              <span class="conversion-stats" id="conversionStats">0 ta harf yangilandi</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="logo" id="footerLogoBtn" role="button" tabindex="0">
+            <div class="logo-mark" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19L10.5 5L17 19" />
+                <path d="M6.5 14H14.5" />
+                <circle cx="19" cy="6" r="2" fill="#FFFFFF" stroke="none" />
+              </svg>
+            </div>
+            <div class="logo-text">ALIFBO <span>AI</span></div>
+          </div>
+          <p class="footer-desc">
+            O‘RQ–1184-son Qonun talablari asosida ishlab chiqilgan zamonaviy o‘zbek lotin alifbosi konvertori.
+          </p>
+        </div>
+
+        <div class="footer-links">
+          <button type="button" class="footer-link" id="footerHomeBtn">Bosh sahifa</button>
+          <button type="button" class="footer-link" id="footerFeaturesBtn">Loyiha haqida</button>
+          <button type="button" class="footer-link" id="footerConverterBtn">O‘girish</button>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 ALIFBO AI. Barcha huquqlar himoyalangan.</span>
+        <span>Oflayn va xavfsiz — barcha hisob-kitoblar brauzerda bajariladi.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- TEST SUITE MODAL -->
+  <div class="test-modal-backdrop" id="testModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="testModalTitle">
+    <div class="test-modal">
+      <div class="test-modal-header">
+        <h2 id="testModalTitle" style="font-size: 1.1rem; font-weight: 700;">Algoritm avtomatik test natijalari</h2>
+        <button type="button" class="btn btn-ghost" id="closeTestModalBtn">Yopish ✕</button>
+      </div>
+      <div class="test-modal-body" id="testModalBody"></div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ==========================================================================
+         1. O'RQ–1184-SON QONUN ASOSIDAGI KONVERTATSIYA ALGORITMI
+         ========================================================================== */
+
+      // Apostrof / o'zgartiruvchi belgilar (O‘ va G‘ harflari tarkibida ishlatiladigan Unicode variantlar)
+      // Eslatma: O'zbek matnlarida U+02BB (ʻ), U+2018 (‘), U+2019 (’), U+0027 ('), U+02BC (ʼ), U+0060 (`), U+00B4 (´) uchraydi.
+      const APOSTROPHE_CHARS = "\u02BB\u2018\u2019\u0027\u02BC\u0060\u00B4";
+
+      // "s" va "h" ketma-ket kelib, lekin "sh" (ş) emas, alohida s + tutuq + h o'qiladigan istisno so'zlar:
+      // Masalan: Is'hoq -> Isʼhoq, as'hob -> asʼhob, mus'haf -> musʼhaf
+      const S_H_SEPARATED_STEMS = [
+        "is'hoq",
+        "as'hob",
+        "mus'haf"
+      ];
+
+      // Kontekstga bog'liq yoki tarkibida s+h / c+h / o'+ / g'+ bo'lib,
+      // old qo'shimcha yoki chet tilidan o'zlashganligi sababli foydalanuvchi tekshirishi kerak bo'lgan so'zlar
+      const AMBIGUOUS_PATTERNS = [
+        /\b(s|c)h/i,
+        /\b[a-zʻ‘’'ʼ]+(sh|ch)[a-zʻ‘’'ʼ]+\b/i
+      ];
+
+      // Kontekstga ko'ra ma'nosi yoki yozilishi farqlanishi mumkin bo'lgan maxsus so'zlar ro'yxati
+      const CONTEXT_CHECK_WORDS = new Set([
+        "ishoq", // Is'hoq (ism) yoki ishoq
+        "ashob", // as'hob (sahobalar)
+        "mushaf", // mus'haf
+        "moshin",
+        "o't",
+        "o'q",
+        "g'oz",
+        "shox",
+        "chog'"
+      ]);
+
+      /**
+       * Matndagi apostrof variantlarini tekshirish uchun yordamchi funksiya
+       */
+      function isApostrophe(ch) {
+        return APOSTROPHE_CHARS.indexOf(ch) !== -1;
+      }
+
+      /**
+       * Berilgan so'z s'h istisno o'zagiga tegishli ekanligini tekshiradi (masalan: Is'hoq, As'hoblar)
+       */
+      function matchesSeparatedSH(word) {
+        const normalized = word
+          .toLowerCase()
+          .replace(/[\u02BB\u2018\u2019\u0027\u02BC\u0060\u00B4]/g, "'");
+        return S_H_SEPARATED_STEMS.some(function (stem) {
+          return normalized.startsWith(stem);
+        });
+      }
+
+      /**
+       * Bitta so'zni O‘RQ–1184-son Qonun qoidalari asosida yangi alifboga o'giradi
+       * Qoidalar:
+       *  - O‘ / o‘ (barcha apostrof variantlari bilan) -> Ö / ö
+       *  - G‘ / g‘ (barcha apostrof variantlari bilan) -> Ğ / ğ
+       *  - Sh / SH / sh -> Ş / Ş / ş (Is'hoq kabi s+tutuq+h istisnolaridan tashqari)
+       *  - Ch / CH / ch -> Ç / Ç / ç
+       *  - ng birikmasi va tutuq belgisi (ma'no, san'at) o'zgarmaydi
+       *  - Raqamlar, tinish belgilari, boshqa harflar o'zgarmaydi
+       */
+      function convertWord(word, stats) {
+        if (!word) return word;
+
+        // 1. S'h istisnolarini tekshirish (masalan: Is'hoq -> Isʼhoq, as'hob -> asʼhob)
+        if (matchesSeparatedSH(word)) {
+          // O' va G' qismlari bo'lsa ularni o'giramiz, lekin s'h ni ş ga aylantirmaymiz
+          return word.replace(
+            new RegExp("([OoGg])([" + APOSTROPHE_CHARS + "])", "g"),
+            function (_, letter) {
+              stats.replacedCount++;
+              if (letter === "O") return "Ö";
+              if (letter === "o") return "ö";
+              if (letter === "G") return "Ğ";
+              return "ğ";
+            }
+          );
+        }
+
+        let result = "";
+        let i = 0;
+        const len = word.length;
+
+        while (i < len) {
+          const curr = word[i];
+          const next = i + 1 < len ? word[i + 1] : "";
+
+          // 2. O' / o' -> Ö / ö (O/o + har qanday apostrof belgisi)
+          if ((curr === "O" || curr === "o") && next && isApostrophe(next)) {
+            result += curr === "O" ? "Ö" : "ö";
+            stats.replacedCount++;
+            i += 2;
+            continue;
+          }
+
+          // 3. G' / g' -> Ğ / ğ (G/g + har qanday apostrof belgisi)
+          if ((curr === "G" || curr === "g") && next && isApostrophe(next)) {
+            result += curr === "G" ? "Ğ" : "ğ";
+            stats.replacedCount++;
+            i += 2;
+            continue;
+          }
+
+          // 4. Sh / SH / sH / sh -> Ş / ş
+          if ((curr === "S" || curr === "s") && (next === "H" || next === "h")) {
+            // Agar so'z to'liq katta harflarda bo'lsa yoki S katta bo'lsa -> Ş, aks holda ş
+            result += curr === "S" ? "Ş" : "ş";
+            stats.replacedCount++;
+            i += 2;
+            continue;
+          }
+
+          // 5. Ch / CH / cH / ch -> Ç / ç
+          if ((curr === "C" || curr === "c") && (next === "H" || next === "h")) {
+            result += curr === "C" ? "Ç" : "ç";
+            stats.replacedCount++;
+            i += 2;
+            continue;
+          }
+
+          // Qolgan barcha harflar (jumladan ng birikmasi va ma'no/san'at kabi tutuq belgilari) o'zgarishsiz qoladi
+          result += curr;
+          i += 1;
+        }
+
+        return result;
+      }
+
+      /**
+       * Asosiy matn konvertatsiya funksiyasi
+       * @param {string} inputText - Eski lotin alifbosidagi matn
+       * @returns {{ text: string, replacedCount: number, flaggedWords: string[] }}
+       */
+      function convertToNewAlphabet(inputText) {
+        if (typeof inputText !== "string" || inputText.length === 0) {
+          return {
+            text: "",
+            replacedCount: 0,
+            flaggedWords: []
+          };
+        }
+
+        const stats = { replacedCount: 0 };
+        const flaggedSet = new Set();
+
+        // So'zlarni va ajratuvchi belgilarni (bo'sh joy, yangi qator, tinish belgilari, raqamlar)
+        // to'liq saqlagan holda tokenlarga ajratamiz
+        const tokenRegex = new RegExp(
+          "([A-Za-z" + APOSTROPHE_CHARS + "]+)|([^A-Za-z" + APOSTROPHE_CHARS + "]+)",
+          "g"
+        );
+
+        const convertedText = inputText.replace(tokenRegex, function (token, wordPart, nonWordPart) {
+          if (nonWordPart !== undefined) {
+            // Raqamlar, tinish belgilari, bo'sh joylar va qator tashlashlar o'zgarishsiz qaytadi
+            return nonWordPart;
+          }
+
+          // Kontekst tekshiruvi talab qilinadigan so'zlarni aniqlash
+          const lowerClean = wordPart
+            .toLowerCase()
+            .replace(/[\u02BB\u2018\u2019\u0027\u02BC\u0060\u00B4]/g, "'");
+
+          if (CONTEXT_CHECK_WORDS.has(lowerClean)) {
+            flaggedSet.add(wordPart);
+          }
+
+          return convertWord(wordPart, stats);
+        });
+
+        return {
+          text: convertedText,
+          replacedCount: stats.replacedCount,
+          flaggedWords: Array.from(flaggedSet)
+        };
+      }
+
+      /* ==========================================================================
+         2. DOM ELEMENTLAR VA HOLAT BOSHQARUVI
+         ========================================================================== */
+
+      const elements = {
+        header: document.getElementById("mainHeader"),
+        homeView: document.getElementById("homeView"),
+        converterView: document.getElementById("converterView"),
+        navHomeBtn: document.getElementById("navHomeBtn"),
+        navConverterBtn: document.getElementById("navConverterBtn"),
+        navStartBtn: document.getElementById("navStartBtn"),
+        logoHomeBtn: document.getElementById("logoHomeBtn"),
+        footerLogoBtn: document.getElementById("footerLogoBtn"),
+        heroConvertBtn: document.getElementById("heroConvertBtn"),
+        footerHomeBtn: document.getElementById("footerHomeBtn"),
+        footerFeaturesBtn: document.getElementById("footerFeaturesBtn"),
+        footerConverterBtn: document.getElementById("footerConverterBtn"),
+        sourceInput: document.getElementById("sourceInput"),
+        targetOutput: document.getElementById("targetOutput"),
+        emptyOutputPlaceholder: document.getElementById("emptyOutputPlaceholder"),
+        sourceCharCount: document.getElementById("sourceCharCount"),
+        targetCharCount: document.getElementById("targetCharCount"),
+        conversionStats: document.getElementById("conversionStats"),
+        convertBtn: document.getElementById("convertBtn"),
+        convertBtnLabel: document.getElementById("convertBtnLabel"),
+        pasteBtn: document.getElementById("pasteBtn"),
+        clearBtn: document.getElementById("clearBtn"),
+        copyBtn: document.getElementById("copyBtn"),
+        autoConvertToggle: document.getElementById("autoConvertToggle"),
+        sampleTextBtn: document.getElementById("sampleTextBtn"),
+        verifyBanner: document.getElementById("verifyBanner"),
+        verifyWordsList: document.getElementById("verifyWordsList"),
+        runTestsBtn: document.getElementById("runTestsBtn"),
+        testModalBackdrop: document.getElementById("testModalBackdrop"),
+        testModalBody: document.getElementById("testModalBody"),
+        closeTestModalBtn: document.getElementById("closeTestModalBtn"),
+        toastContainer: document.getElementById("toastContainer")
+      };
+
+      let debounceTimer = null;
+
+      /* ==========================================================================
+         3. NAVIGATSIYA FUNKSIYALARI
+         ========================================================================== */
+
+      function navigateToHome(scrollToFeatures) {
+        elements.converterView.classList.remove("active");
+        elements.homeView.classList.add("active");
+
+        elements.navHomeBtn.classList.add("active");
+        elements.navConverterBtn.classList.remove("active");
+
+        if (scrollToFeatures) {
+          const featuresEl = document.getElementById("featuresSection");
+          if (featuresEl) {
+            featuresEl.scrollIntoView({ behavior: "smooth" });
+          }
+        } else {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      }
+
+      function navigateToConverter() {
+        elements.homeView.classList.remove("active");
+        elements.converterView.classList.add("active");
+
+        elements.navConverterBtn.classList.add("active");
+        elements.navHomeBtn.classList.remove("active");
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        setTimeout(function () {
+          elements.sourceInput.focus();
+        }, 120);
+      }
+
+      /* ==========================================================================
+         4. TOAST XABARNOMALAR
+         ========================================================================== */
+
+      function showToast(message, type) {
+        const toast = document.createElement("div");
+        toast.className = "toast " + (type || "info");
+
+        const dot = document.createElement("span");
+        dot.className = "toast-dot";
+
+        const textNode = document.createElement("span");
+        textNode.textContent = message; // XSS xavfsizligi uchun textContent ishlatiladi
+
+        toast.appendChild(dot);
+        toast.appendChild(textNode);
+        elements.toastContainer.appendChild(toast);
+
+        requestAnimationFrame(function () {
+          toast.classList.add("show");
+        });
+
+        setTimeout(function () {
+          toast.classList.remove("show");
+          setTimeout(function () {
+            if (toast.parentNode) {
+              toast.parentNode.removeChild(toast);
+            }
+          }, 260);
+        }, 2800);
+      }
+
+      /* ==========================================================================
+         5. NATIJANI YANGILASH, NUSXALASH VA TOZALASH
+         ========================================================================== */
+
+      function updateCharCounters(sourceText, targetText) {
+        elements.sourceCharCount.textContent = sourceText.length.toLocaleString("uz-UZ");
+        elements.targetCharCount.textContent = targetText.length.toLocaleString("uz-UZ");
+      }
+
+      function updateResult(showFeedback) {
+        const sourceText = elements.sourceInput.value;
+
+        if (!sourceText) {
+          elements.targetOutput.value = "";
+          elements.emptyOutputPlaceholder.classList.remove("hidden");
+          elements.verifyBanner.classList.remove("visible");
+          elements.conversionStats.textContent = "0 ta harf yangilandi";
+          updateCharCounters("", "");
+          return;
+        }
+
+        const result = convertToNewAlphabet(sourceText);
+
+        // Matn faqat oddiy text (value) sifatida o'rnatiladi — HTML injection imkonsiz
+        elements.targetOutput.value = result.text;
+        elements.emptyOutputPlaceholder.classList.add("hidden");
+        updateCharCounters(sourceText, result.text);
+        elements.conversionStats.textContent = result.replacedCount + " ta harf yangilandi";
+
+        // Kontekst tekshiruvi zarur bo'lgan so'zlarni ko'rsatish
+        if (result.flaggedWords.length > 0) {
+          elements.verifyWordsList.textContent = result.flaggedWords.join(", ");
+          elements.verifyBanner.classList.add("visible");
+        } else {
+          elements.verifyBanner.classList.remove("visible");
+        }
+
+        if (showFeedback) {
+          showToast("Matn yangi alifboga muvaffaqiyatli o‘girildi", "success");
+        }
+      }
+
+      function handleManualConvert() {
+        const sourceText = elements.sourceInput.value;
+        if (!sourceText.trim()) {
+          showToast("Iltimos, avval eski alifboda matn kiriting", "error");
+          elements.sourceInput.focus();
+          return;
+        }
+
+        elements.convertBtn.classList.add("loading");
+        elements.convertBtnLabel.textContent = "O‘GIRILMOQDA...";
+
+        setTimeout(function () {
+          updateResult(true);
+          elements.convertBtn.classList.remove("loading");
+          elements.convertBtnLabel.textContent = "O‘GIRISH ↓";
+        }, 140);
+      }
+
+      function copyResult() {
+        const textToCopy = elements.targetOutput.value;
+        if (!textToCopy) {
+          showToast("Nusxalash uchun natija mavjud emas", "error");
+          return;
+        }
+
+        function onCopySuccess() {
+          const originalText = elements.copyBtn.textContent;
+          elements.copyBtn.textContent = "Nusxalandi ✓";
+          elements.copyBtn.classList.add("btn-copy-active");
+          showToast("Natija xotiraga nusxalandi", "success");
+
+          setTimeout(function () {
+            elements.copyBtn.textContent = originalText;
+            elements.copyBtn.classList.remove("btn-copy-active");
+          }, 1800);
+        }
+
+        // Zamonaviy Clipboard API + eski brauzerlar uchun fallback
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(textToCopy).then(onCopySuccess).catch(function () {
+            fallbackCopyText(textToCopy, onCopySuccess);
+          });
+        } else {
+          fallbackCopyText(textToCopy, onCopySuccess);
+        }
+      }
+
+      function fallbackCopyText(text, callback) {
+        try {
+          elements.targetOutput.focus();
+          elements.targetOutput.select();
+          elements.targetOutput.setSelectionRange(0, text.length);
+          const successful = document.execCommand("copy");
+          window.getSelection().removeAllRanges();
+          if (successful) {
+            callback();
+          } else {
+            showToast("Nusxalashda xatolik yuz berdi", "error");
+          }
+        } catch (err) {
+          showToast("Brauzer nusxalashni blokladi", "error");
+        }
+      }
+
+      async function pasteFromClipboard() {
+        if (!navigator.clipboard || !navigator.clipboard.readText) {
+          showToast("Matnni Ctrl+V (yoki bosib turib) orqali joylashtiring", "info");
+          elements.sourceInput.focus();
+          return;
+        }
+
+        try {
+          const clipText = await navigator.clipboard.readText();
+          if (!clipText) {
+            showToast("Xotira (clipboard) bo‘sh", "error");
+            return;
+          }
+          elements.sourceInput.value = clipText;
+          updateResult(false);
+          showToast("Matn joylashtirildi", "success");
+        } catch (err) {
+          showToast("Xotiraga ruxsat berilmadi — Ctrl+V bosing", "error");
+          elements.sourceInput.focus();
+        }
+      }
+
+      function clearText() {
+        if (!elements.sourceInput.value && !elements.targetOutput.value) {
+          showToast("Maydonlar allaqachon bo‘sh", "info");
+          return;
+        }
+        elements.sourceInput.value = "";
+        updateResult(false);
+        elements.sourceInput.focus();
+        showToast("Matn tozalandi", "success");
+      }
+
+      function insertSampleText() {
+        const sample =
+          "O‘zbekiston — go‘zal o‘lka, shaharlari va choyxonalari bilan mashhur.\n" +
+          "2026-yil 21-oktabrda O‘RQ–1184-son Qonun qabul qilindi: o‘rik, tog‘, shahar, choy so‘zlari yangi ko‘rinishga o‘tdi.\n" +
+          "Ma'no, san'at, ko‘ngil va dengiz so‘zlarida tutuq belgisi hamda ng birikmasi saqlanadi. Is'hoq ham to‘g‘ri yoziladi!";
+
+        elements.sourceInput.value = sample;
+        updateResult(false);
+        showToast("Namuna matn yuklandi", "success");
+      }
+
+      /* ==========================================================================
+         6. AVTOMATIK TESTLASH TIZIMI (UNIT TESTS)
+         ========================================================================== */
+
+      function runAlgorithmTests() {
+        const testCases = [
+          { name: "O‘ -> Ö (kichik harf)", input: "o‘rik, ko‘cha, o‘zbek", expected: "örik, köça, özbek" },
+          { name: "O‘ -> Ö (katta harf)", input: "O‘zbekiston, O‘RMON", expected: "Özbekiston, ÖRMON" },
+          { name: "G‘ -> Ğ (kichik va katta)", input: "g‘oya, tog‘, G‘olib, BOG‘", expected: "ğoya, toğ, Ğolib, BOĞ" },
+          { name: "Sh -> Ş (kichik va katta)", input: "shahar, tosh, Shahrisabz, SHARQ", expected: "şahar, toş, Şahrisabz, ŞARQ" },
+          { name: "Ch -> Ç (kichik va katta)", input: "choy, ochiq, Chiroqchi, CHORVOQ", expected: "çoy, oçiq, Çiroqçi, ÇORVOQ" },
+          { name: "Turli Unicode apostroflar", input: "o'rik o‘rik o’rik oʻrik g'oz g‘oz g’oz gʻoz", expected: "örik örik örik örik ğoz ğoz ğoz ğoz" },
+          { name: "Tutuq belgisi saqlanishi", input: "ma'no, san’at, taʼlim, e’lon", expected: "ma'no, san’at, taʼlim, e’lon" },
+          { name: "ng birikmasi saqlanishi", input: "yangi, ko‘ngil, dengiz, tong", expected: "yangi, köngil, dengiz, tong" },
+          { name: "S'h istisno so'zlari", input: "Is'hoq, as'hob, mus'haf", expected: "Is'hoq, as'hob, mus'haf" },
+          { name: "Raqamlar, tinish belgilari, yangi qator", input: "2026-yil!\n100% — tayyor?", expected: "2026-yil!\n100% — tayyor?" },
+          { name: "HTML injection xavfsizligi", input: "<script>alert('o‘zbek')<\/script>", expected: "<script>alert('özbek')<\/script>" }
+        ];
+
+        elements.testModalBody.innerHTML = "";
+        let passedCount = 0;
+
+        testCases.forEach(function (tc) {
+          const actual = convertToNewAlphabet(tc.input).text;
+          const passed = actual === tc.expected;
+          if (passed) passedCount++;
+
+          const row = document.createElement("div");
+          row.className = "test-row";
+
+          const info = document.createElement("div");
+          const titleEl = document.createElement("div");
+          titleEl.style.fontWeight = "600";
+          titleEl.style.color = "var(--text-main)";
+          titleEl.textContent = tc.name;
+
+          const detailEl = document.createElement("div");
+          detailEl.style.color = "var(--text-muted)";
+          detailEl.style.fontSize = "0.82rem";
+          detailEl.textContent = tc.input + "  →  " + actual;
+
+          info.appendChild(titleEl);
+          info.appendChild(detailEl);
+
+          const status = document.createElement("span");
+          status.className = passed ? "test-pass" : "test-fail";
+          status.textContent = passed ? "O‘TDI ✓" : "XATO ✕";
+
+          row.appendChild(info);
+          row.appendChild(status);
+          elements.testModalBody.appendChild(row);
+        });
+
+        const summaryRow = document.createElement("div");
+        summaryRow.style.marginTop = "8px";
+        summaryRow.style.padding = "12px 14px";
+        summaryRow.style.borderRadius = "10px";
+        summaryRow.style.background = "rgba(34, 197, 139, 0.12)";
+        summaryRow.style.border = "1px solid rgba(34, 197, 139, 0.35)";
+        summaryRow.style.fontWeight = "700";
+        summaryRow.style.color = "var(--success)";
+        summaryRow.textContent = "Jami natija: " + passedCount + " / " + testCases.length + " ta test muvaffaqiyatli o‘tdi.";
+        elements.testModalBody.appendChild(summaryRow);
+
+        elements.testModalBackdrop.classList.add("open");
+      }
+
+      /* ==========================================================================
+         7. HODISALARNI BOG'LASH (EVENT LISTENERS)
+         ========================================================================== */
+
+      window.addEventListener("scroll", function () {
+        if (window.scrollY > 12) {
+          elements.header.classList.add("scrolled");
+        } else {
+          elements.header.classList.remove("scrolled");
+        }
+      }, { passive: true });
+
+      // Navigation events
+      elements.logoHomeBtn.addEventListener("click", function () { navigateToHome(false); });
+      elements.footerLogoBtn.addEventListener("click", function () { navigateToHome(false); });
+      elements.navHomeBtn.addEventListener("click", function () { navigateToHome(false); });
+      elements.footerHomeBtn.addEventListener("click", function () { navigateToHome(false); });
+      elements.footerFeaturesBtn.addEventListener("click", function () { navigateToHome(true); });
+
+      elements.navConverterBtn.addEventListener("click", navigateToConverter);
+      elements.navStartBtn.addEventListener("click", navigateToConverter);
+      elements.heroConvertBtn.addEventListener("click", navigateToConverter);
+      elements.footerConverterBtn.addEventListener("click", navigateToConverter);
+
+      // Input & automatic conversion with smart debounce for large texts
+      elements.sourceInput.addEventListener("input", function () {
+        const currentLen = elements.sourceInput.value.length;
+        elements.sourceCharCount.textContent = currentLen.toLocaleString("uz-UZ");
+
+        if (!elements.autoConvertToggle.checked) {
+          return;
+        }
+
+        clearTimeout(debounceTimer);
+        // Qisqa matnlar uchun darhol (0ms), juda uzun matnlar uchun 120ms debounce
+        const delay = currentLen > 8000 ? 120 : 0;
+        if (delay === 0) {
+          updateResult(false);
+        } else {
+          debounceTimer = setTimeout(function () {
+            updateResult(false);
+          }, delay);
+        }
+      });
+
+      // Keyboard shortcut: Ctrl+Enter / Cmd+Enter to convert
+      elements.sourceInput.addEventListener("keydown", function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          e.preventDefault();
+          handleManualConvert();
+        }
+      });
+
+      elements.convertBtn.addEventListener("click", handleManualConvert);
+      elements.copyBtn.addEventListener("click", copyResult);
+      elements.pasteBtn.addEventListener("click", pasteFromClipboard);
+      elements.clearBtn.addEventListener("click", clearText);
+      elements.sampleTextBtn.addEventListener("click", insertSampleText);
+
+      // Test modal events
+      elements.runTestsBtn.addEventListener("click", runAlgorithmTests);
+      elements.closeTestModalBtn.addEventListener("click", function () {
+        elements.testModalBackdrop.classList.remove("open");
+      });
+      elements.testModalBackdrop.addEventListener("click", function (e) {
+        if (e.target === elements.testModalBackdrop) {
+          elements.testModalBackdrop.classList.remove("open");
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
